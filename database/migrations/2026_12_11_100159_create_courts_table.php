@@ -1,0 +1,25 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+{
+    Schema::create('courts', function (Blueprint $table) {
+        $table->id();
+        $table->string('name');
+        $table->string('sport_type'); // Badminton, Futsal, Pickleball, Basketball
+        $table->enum('state', ['Kuala Lumpur', 'Selangor']);
+        $table->string('area'); // e.g., Bangsar, Cheras, Petaling Jaya, Shah Alam
+        $table->decimal('hourly_rate', 8, 2);
+        $table->enum('status', ['available', 'maintenance'])->default('available');
+        $table->timestamps();
+    });
+}
+};
