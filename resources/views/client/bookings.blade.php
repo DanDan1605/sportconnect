@@ -113,4 +113,48 @@
             </div>
         @endforelse
     </div>
+
+    <!-- Tournament Entries -->
+    <h2 class="text-base font-bold text-slate-800 dark:text-white mt-10 mb-3">Tournament Entries ({{ $tournamentEntries->count() }})</h2>
+    <div class="space-y-4">
+        @forelse ($tournamentEntries as $entry)
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span class="px-2.5 py-0.5 text-xs font-mono font-bold rounded bg-slate-100 dark:bg-slate-800">{{ $entry->booking_ref }}</span>
+                        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full uppercase {{ $entry->status === 'confirmed' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-rose-100 text-rose-800' }}">
+                            {{ $entry->status }}
+                        </span>
+                        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full uppercase {{ $entry->entry_mode === 'team' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800' }}">
+                            {{ $entry->entry_mode }}
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">{{ $entry->tournament->title }}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        {{ $entry->tournament->court->name }} &bull; {{ $entry->tournament->tournament_date->format('D, d M Y • h:i A') }}
+                        @if ($entry->entry_mode === 'team' && $entry->team_name)
+                            &bull; Team: <strong>{{ $entry->team_name }}</strong>
+                        @endif
+                    </p>
+                </div>
+
+                <div class="text-left md:text-right shrink-0 space-y-2">
+                    <p class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">RM {{ number_format($entry->amount_paid, 2) }}</p>
+                    @if ($entry->status === 'confirmed')
+                        <form method="POST" action="{{ route('client.tournaments.cancel', $entry) }}" onsubmit="return confirm('Cancel this tournament entry?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-800 text-xs font-semibold text-rose-600">
+                                Cancel Entry
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        @empty
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-8 text-center text-slate-400">
+                No tournament registrations yet.
+            </div>
+        @endforelse
+    </div>
 @endsection

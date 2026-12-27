@@ -18,6 +18,8 @@ class Coach extends Authenticatable
         'skill_tier',
         'coaching_rate',
         'is_verified',
+        'certification_note',
+        'certificate_path'
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -38,5 +40,15 @@ class Coach extends Authenticatable
     public function bookings()
     {
         return $this->hasMany(SessionBooking::class);
+    }
+
+    public function tournaments()
+    {
+        return $this->hasMany(Tournament::class);
+    }
+    
+    public function getCertificateUrlAttribute(): ?string
+    {
+        return $this->certificate_path ? asset('storage/' . $this->certificate_path) : null;
     }
 }

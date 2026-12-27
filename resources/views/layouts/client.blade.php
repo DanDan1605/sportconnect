@@ -29,20 +29,25 @@
                    class="text-sm font-semibold transition {{ request()->routeIs('client.explore') ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-600' }}">
                     Explore
                 </a>
+                <a href="{{ route('client.tournaments.index') }}"
+                   class="text-sm font-semibold transition {{ request()->routeIs('client.tournaments.*') ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-600' }}">
+                    Tournaments
+                </a>
                 <a href="{{ route('client.bookings') }}"
                    class="text-sm font-semibold transition {{ request()->routeIs('client.bookings') ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-600' }}">
                     My Bookings
                 </a>
                 @if ($isCoach)
-                    <a href="{{ route('client.coach.sessions') }}"
-                       class="text-sm font-semibold transition {{ request()->routeIs('client.coach.*') ? 'text-amber-600 dark:text-amber-400' : 'text-slate-600 dark:text-slate-300 hover:text-amber-500' }}">
-                        Host Sessions
+                    <a href="{{ route('coach.dashboard') }}"
+                       class="px-3 py-1 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 text-xs font-bold hover:opacity-90">
+                        &larr; Coach Studio
+                    </a>
+                @else
+                    <a href="{{ route('client.profile.edit') }}"
+                       class="text-sm font-semibold transition {{ request()->routeIs('client.profile.*') ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-600' }}">
+                        My Profile
                     </a>
                 @endif
-                <a href="{{ route('client.profile.edit') }}"
-                   class="text-sm font-semibold transition {{ request()->routeIs('client.profile.*') ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300 hover:text-emerald-600' }}">
-                    My Profile
-                </a>
             </div>
 
             <div class="flex items-center gap-3">

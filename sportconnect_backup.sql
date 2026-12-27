@@ -82,6 +82,8 @@ CREATE TABLE `coaches` (
   `skill_tier` enum('Beginner','Intermediate','Advanced','National') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Advanced',
   `coaching_rate` decimal(8,2) NOT NULL DEFAULT '50.00',
   `is_verified` tinyint(1) NOT NULL DEFAULT '1',
+  `certification_note` text COLLATE utf8mb4_unicode_ci,
+  `certificate_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `remember_token` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -96,7 +98,7 @@ CREATE TABLE `coaches` (
 
 LOCK TABLES `coaches` WRITE;
 /*!40000 ALTER TABLE `coaches` DISABLE KEYS */;
-INSERT INTO `coaches` VALUES (1,'Coach Hafiz','coach@sportconnect.test','$2y$12$Oen42dSQcu9Kx7/Y9RqCjO8LiaOsf.qo9GDWy5DRtdJLpapFLFZO6','013-9876543','Badminton','National',60.00,0,NULL,'2026-12-12 10:13:18','2026-12-13 04:07:12'),(2,'Coach Viktor','vikkyhuh123@mava.com','$2y$12$ry393FHzHIFUdWiHRsbD0eYkh/yTn.UDp7W.NMcukKJeia0MyShDC','01987654321','Volleyball','Advanced',50.00,1,NULL,'2026-12-12 10:45:18','2026-12-12 10:55:19');
+INSERT INTO `coaches` VALUES (1,'Coach Hafiz','coach@sportconnect.test','$2y$12$Oen42dSQcu9Kx7/Y9RqCjO8LiaOsf.qo9GDWy5DRtdJLpapFLFZO6','013-9876543','Badminton','National',60.00,0,NULL,NULL,NULL,'2026-12-12 10:13:18','2026-12-13 04:07:12'),(2,'Coach Viktor','vikkyhuh123@mava.com','$2y$12$ry393FHzHIFUdWiHRsbD0eYkh/yTn.UDp7W.NMcukKJeia0MyShDC','01987654321','Volleyball','Advanced',50.00,1,NULL,NULL,NULL,'2026-12-12 10:45:18','2026-12-12 10:55:19');
 /*!40000 ALTER TABLE `coaches` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -276,7 +278,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -285,7 +287,7 @@ CREATE TABLE `migrations` (
 
 LOCK TABLES `migrations` WRITE;
 /*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
-INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2026_12_11_100150_add_role_to_users_table',1),(5,'2026_12_11_100159_create_courts_table',1),(6,'2026_12_11_105331_create_coaches_table',1),(7,'2026_12_11_105335_create_players_table',1),(8,'2026_12_11_105341_create_sports_sessions_table',1),(9,'2026_12_12_171958_create_session_bookings_table',1),(10,'2026_12_12_181157_add_skill_tier_to_coaches_table',1),(11,'2026_12_13_114340_add_geolocation_to_courts_table',2),(12,'2026_12_13_114341_add_attended_to_session_bookings_table',2),(13,'2026_12_13_114342_create_court_bookings_table',2);
+INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2026_12_11_100150_add_role_to_users_table',1),(5,'2026_12_11_100159_create_courts_table',1),(6,'2026_12_11_105331_create_coaches_table',1),(7,'2026_12_11_105335_create_players_table',1),(8,'2026_12_11_105341_create_sports_sessions_table',1),(9,'2026_12_12_171958_create_session_bookings_table',1),(10,'2026_12_12_181157_add_skill_tier_to_coaches_table',1),(11,'2026_12_13_114340_add_geolocation_to_courts_table',2),(12,'2026_12_13_114341_add_attended_to_session_bookings_table',2),(13,'2026_12_13_114342_create_court_bookings_table',2),(14,'2026_12_27_032407_add_certification_to_coaches_table',3),(15,'2026_12_27_032408_create_tournaments_table',3),(16,'2026_12_27_032409_create_tournament_entries_table',3);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -374,7 +376,7 @@ CREATE TABLE `session_bookings` (
   CONSTRAINT `session_bookings_coach_id_foreign` FOREIGN KEY (`coach_id`) REFERENCES `coaches` (`id`) ON DELETE CASCADE,
   CONSTRAINT `session_bookings_player_id_foreign` FOREIGN KEY (`player_id`) REFERENCES `players` (`id`) ON DELETE CASCADE,
   CONSTRAINT `session_bookings_sports_session_id_foreign` FOREIGN KEY (`sports_session_id`) REFERENCES `sports_sessions` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -383,7 +385,7 @@ CREATE TABLE `session_bookings` (
 
 LOCK TABLES `session_bookings` WRITE;
 /*!40000 ALTER TABLE `session_bookings` DISABLE KEYS */;
-INSERT INTO `session_bookings` VALUES (1,1,2,NULL,'player','SC-HHHN69',25.00,'DuitNow QR','confirmed',0,'2026-12-12 10:47:57','2026-12-12 10:47:57'),(2,1,3,NULL,'player','SC-4TJOHV',25.00,'Touch \'n Go eWallet','confirmed',0,'2026-12-12 10:49:53','2026-12-12 10:49:53'),(3,2,NULL,2,'player','SC-CYYKOU',15.00,'Touch \'n Go eWallet','confirmed',0,'2026-12-12 10:51:12','2026-12-12 10:51:12'),(4,1,NULL,2,'coach','SC-EWNZQ7',25.00,'FPX Online Banking','confirmed',0,'2026-12-12 10:54:23','2026-12-12 10:54:23'),(5,1,NULL,1,'player','SC-TESJ7T',25.00,'Touch \'n Go eWallet','confirmed',0,'2026-12-12 11:11:50','2026-12-12 11:11:50'),(6,3,NULL,1,'coach','SC-7H5S7U',30.00,'FPX Online Banking','confirmed',0,'2026-12-13 03:56:54','2026-12-13 03:56:54'),(7,1,1,NULL,'player','SC-BACTJF',25.00,'FPX Online Banking','confirmed',0,'2026-12-13 03:57:23','2026-12-13 03:57:23');
+INSERT INTO `session_bookings` VALUES (1,1,2,NULL,'player','SC-HHHN69',25.00,'DuitNow QR','confirmed',0,'2026-12-12 10:47:57','2026-12-12 10:47:57'),(2,1,3,NULL,'player','SC-4TJOHV',25.00,'Touch \'n Go eWallet','confirmed',0,'2026-12-12 10:49:53','2026-12-12 10:49:53'),(3,2,NULL,2,'player','SC-CYYKOU',15.00,'Touch \'n Go eWallet','confirmed',0,'2026-12-12 10:51:12','2026-12-12 10:51:12'),(4,1,NULL,2,'coach','SC-EWNZQ7',25.00,'FPX Online Banking','confirmed',0,'2026-12-12 10:54:23','2026-12-12 10:54:23'),(5,1,NULL,1,'player','SC-TESJ7T',25.00,'Touch \'n Go eWallet','confirmed',0,'2026-12-12 11:11:50','2026-12-12 11:11:50'),(6,3,NULL,1,'coach','SC-7H5S7U',30.00,'FPX Online Banking','confirmed',0,'2026-12-13 03:56:54','2026-12-13 03:56:54'),(7,1,1,NULL,'player','SC-BACTJF',25.00,'FPX Online Banking','confirmed',0,'2026-12-13 03:57:23','2026-12-13 03:57:23'),(8,4,NULL,2,'coach','SC-VPDDZZ',20.00,'FPX Online Banking','confirmed',0,'2026-12-15 16:20:34','2026-12-15 16:20:34'),(9,4,NULL,1,'coach','SC-JVSYTX',20.00,'FPX Online Banking','confirmed',0,'2026-12-15 17:30:06','2026-12-15 17:30:06');
 /*!40000 ALTER TABLE `session_bookings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -413,7 +415,7 @@ CREATE TABLE `sessions` (
 
 LOCK TABLES `sessions` WRITE;
 /*!40000 ALTER TABLE `sessions` DISABLE KEYS */;
-INSERT INTO `sessions` VALUES ('TaaDKN6DuFzaMo1SkM5V9njOLyAkqVgTFNP9YMNm',1,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','YTo4OntzOjY6Il90b2tlbiI7czo0MDoibDh3Z05WN3NDTzBOTFI3RTl4TGE4cmFqV25iTkZDY2RWV3F6bkJDWSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzY6Imh0dHA6Ly9zcG9ydGNvbm5lY3QudGVzdC9hZG1pbi91c2VycyI7czo1OiJyb3V0ZSI7czoxNzoiYWRtaW4udXNlcnMuaW5kZXgiO31zOjE5OiJwYXNzd29yZF9oYXNoX2NvYWNoIjtzOjY0OiI2MzdjNTA0MGQ4YWIwNDg0MTUwMzAwMGU4ZTY2MjNhYjU2MzgyZTYzYjQwODcwMGEyN2U5YWQ3NjJkN2RiNmFiIjtzOjM6InVybCI7YToxOntzOjg6ImludGVuZGVkIjtzOjMyOiJodHRwOi8vc3BvcnRjb25uZWN0LnRlc3QvZXhwbG9yZSI7fXM6MjA6InBhc3N3b3JkX2hhc2hfcGxheWVyIjtzOjY0OiJjNGUwMmUyYTlhOGI5ZGFhMTYyOGJhN2I5MDZhZTVlNjE4YjFlZDFhOGEyMDM3YjhiYjllMDkxZDFiZWIwZTBjIjtzOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToxO3M6MTc6InBhc3N3b3JkX2hhc2hfd2ViIjtzOjY0OiI5MjVjZWRjM2UxNjk1NThlZWRlYjJkZTc0OTAxMzc0ZWQ0MzUzMWY3NDRmYjRhNTQ3ZjZmOGI0NTcyNzg2ZDBhIjt9',1797163633),('U0mn7XpzvzCszyFqN0TYcxHg0LcIHtDxPsDRIcXo',1,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','YTo1OntzOjY6Il90b2tlbiI7czo0MDoiajZGTTNRUW11dzRreWFKdjBsdmtjTnFJMk1TclRIb3FxTEdXVmFpWSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mzc6Imh0dHA6Ly9zcG9ydGNvbm5lY3QudGVzdC9hZG1pbi9jb3VydHMiO3M6NToicm91dGUiO3M6MTg6ImFkbWluLmNvdXJ0cy5pbmRleCI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fXM6NTA6ImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjtpOjE7czoxNzoicGFzc3dvcmRfaGFzaF93ZWIiO3M6NjQ6IjkyNWNlZGMzZTE2OTU1OGVlZGViMmRlNzQ5MDEzNzRlZDQzNTMxZjc0NGZiNGE1NDdmNmY4YjQ1NzI3ODZkMGEiO30=',1797207268);
+INSERT INTO `sessions` VALUES ('Xd7DD9dzizGlQp9LWGTOxsEOkCQzUyxm6jIdbj0s',1,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','YTo3OntzOjY6Il90b2tlbiI7czo0MDoiVEM0YWF0anNpSmE2VzgxeE5SNGltak52dHA0cTNneGh1UDBtaU5hYiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzI6Imh0dHA6Ly9zcG9ydGNvbm5lY3QudGVzdC9leHBsb3JlIjtzOjU6InJvdXRlIjtzOjE0OiJjbGllbnQuZXhwbG9yZSI7fXM6MTk6InBhc3N3b3JkX2hhc2hfY29hY2giO3M6NjQ6ImFlMDAzYTQ0OTk2YWYxOThkNWFjYTVlYTQzODgxY2EwNGU1MTY0NzE2OWY0NGU0MDk4YmI1OGY1ZWM4MmViOWQiO3M6MzoidXJsIjthOjA6e31zOjUzOiJsb2dpbl9wbGF5ZXJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToxO3M6MjA6InBhc3N3b3JkX2hhc2hfcGxheWVyIjtzOjY0OiJjNGUwMmUyYTlhOGI5ZGFhMTYyOGJhN2I5MDZhZTVlNjE4YjFlZDFhOGEyMDM3YjhiYjllMDkxZDFiZWIwZTBjIjt9',1797384696);
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -443,7 +445,7 @@ CREATE TABLE `sports_sessions` (
   KEY `sports_sessions_coach_id_foreign` (`coach_id`),
   CONSTRAINT `sports_sessions_coach_id_foreign` FOREIGN KEY (`coach_id`) REFERENCES `coaches` (`id`) ON DELETE SET NULL,
   CONSTRAINT `sports_sessions_court_id_foreign` FOREIGN KEY (`court_id`) REFERENCES `courts` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -452,8 +454,95 @@ CREATE TABLE `sports_sessions` (
 
 LOCK TABLES `sports_sessions` WRITE;
 /*!40000 ALTER TABLE `sports_sessions` DISABLE KEYS */;
-INSERT INTO `sports_sessions` VALUES (1,1,1,'KL Intermediate Doubles Coaching & Sparring','No. 12, Jalan Maarof, Bangsar, 59000 Kuala Lumpur','Skill-Leveled','Intermediate',25.00,6,'2026-12-14 20:00:00','open','2026-12-12 10:13:18','2026-12-12 10:13:18'),(2,3,NULL,'Weekend PJ Casual Volleyball Funplay','Lot 88, Jalan Utara, Seksyen 52, 46200 Petaling Jaya, Selangor','Funplay','Beginner',15.00,12,'2026-12-15 18:00:00','open','2026-12-12 10:13:18','2026-12-12 10:13:18'),(3,3,1,'Friendly 3P','Lorong PJIV','Skill-Leveled','Advanced',30.00,6,'2026-12-31 19:56:00','open','2026-12-13 03:56:22','2026-12-13 03:56:22');
+INSERT INTO `sports_sessions` VALUES (1,1,1,'KL Intermediate Doubles Coaching & Sparring','No. 12, Jalan Maarof, Bangsar, 59000 Kuala Lumpur','Skill-Leveled','Intermediate',25.00,6,'2026-12-14 20:00:00','completed','2026-12-12 10:13:18','2026-12-15 16:10:33'),(2,3,NULL,'Weekend PJ Casual Volleyball Funplay','Lot 88, Jalan Utara, Seksyen 52, 46200 Petaling Jaya, Selangor','Funplay','Beginner',15.00,12,'2026-12-15 18:00:00','completed','2026-12-12 10:13:18','2026-12-15 16:10:33'),(3,3,1,'Friendly 3P','Lorong PJIV','Skill-Leveled','Advanced',30.00,6,'2026-12-31 19:56:00','open','2026-12-13 03:56:22','2026-12-13 03:56:22'),(4,5,2,'Open advanced men u21','3, 5, 7, Jalan Teknologi 2/1, Taman Sains Selangor, Kota Damansara, 47810 Petaling Jaya, Selangor','Skill-Leveled','Advanced',20.00,12,'2026-12-31 08:18:00','open','2026-12-15 16:19:18','2026-12-15 16:19:18');
 /*!40000 ALTER TABLE `sports_sessions` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `tournament_entries`
+--
+
+DROP TABLE IF EXISTS `tournament_entries`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `tournament_entries` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `tournament_id` bigint unsigned NOT NULL,
+  `player_id` bigint unsigned DEFAULT NULL,
+  `coach_id` bigint unsigned DEFAULT NULL,
+  `booking_ref` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `entry_mode` enum('solo','team') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'solo',
+  `team_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `team_members` text COLLATE utf8mb4_unicode_ci,
+  `amount_paid` decimal(8,2) NOT NULL,
+  `payment_method` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'FPX Online Banking',
+  `status` enum('confirmed','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'confirmed',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `tournament_entries_booking_ref_unique` (`booking_ref`),
+  KEY `tournament_entries_tournament_id_foreign` (`tournament_id`),
+  KEY `tournament_entries_player_id_foreign` (`player_id`),
+  KEY `tournament_entries_coach_id_foreign` (`coach_id`),
+  CONSTRAINT `tournament_entries_coach_id_foreign` FOREIGN KEY (`coach_id`) REFERENCES `coaches` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `tournament_entries_player_id_foreign` FOREIGN KEY (`player_id`) REFERENCES `players` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `tournament_entries_tournament_id_foreign` FOREIGN KEY (`tournament_id`) REFERENCES `tournaments` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `tournament_entries`
+--
+
+LOCK TABLES `tournament_entries` WRITE;
+/*!40000 ALTER TABLE `tournament_entries` DISABLE KEYS */;
+/*!40000 ALTER TABLE `tournament_entries` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `tournaments`
+--
+
+DROP TABLE IF EXISTS `tournaments`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `tournaments` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `court_id` bigint unsigned NOT NULL,
+  `coach_id` bigint unsigned NOT NULL,
+  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `format` enum('Knockout','Round Robin','League') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Knockout',
+  `entry_type` enum('solo','team','both') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'both',
+  `skill_tier` enum('Open','Beginner','Intermediate','Advanced','National') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Open',
+  `entry_fee` decimal(8,2) NOT NULL,
+  `prize_pool` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `max_entries` int unsigned NOT NULL DEFAULT '8',
+  `team_size` int unsigned DEFAULT NULL,
+  `tournament_date` datetime NOT NULL,
+  `rules` text COLLATE utf8mb4_unicode_ci,
+  `status` enum('pending','approved','rejected','full','completed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
+  `admin_feedback` text COLLATE utf8mb4_unicode_ci,
+  `verified_by` bigint unsigned DEFAULT NULL,
+  `verified_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `tournaments_court_id_foreign` (`court_id`),
+  KEY `tournaments_coach_id_foreign` (`coach_id`),
+  KEY `tournaments_verified_by_foreign` (`verified_by`),
+  CONSTRAINT `tournaments_coach_id_foreign` FOREIGN KEY (`coach_id`) REFERENCES `coaches` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `tournaments_court_id_foreign` FOREIGN KEY (`court_id`) REFERENCES `courts` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `tournaments_verified_by_foreign` FOREIGN KEY (`verified_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `tournaments`
+--
+
+LOCK TABLES `tournaments` WRITE;
+/*!40000 ALTER TABLE `tournaments` DISABLE KEYS */;
+/*!40000 ALTER TABLE `tournaments` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -498,4 +587,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-14 12:59:54
+-- Dump completed on 2026-12-27 12:23:16

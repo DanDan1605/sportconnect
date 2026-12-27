@@ -8,6 +8,7 @@ use App\Models\Court;
 use App\Models\Player;
 use App\Models\SessionBooking;
 use App\Models\SportsSession;
+use App\Models\Tournament;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -181,6 +182,58 @@ class SportConnectApiController extends Controller
             'joined_as' => $booking->joined_as,
             'amount_paid' => $booking->amount_paid,
         ], 201);
+    }
+
+    public function tournaments(Request $request)
+    {
+        Tournament::autoCompleteExpired();
+
+        $query = Tournament::with(['court', 'coach', 'confirmedEntries'])
+            ->whereIn('status', ['approved', 'full']);
+
+        if ($request->filled('sport_type')) {
+            $query->whereHas('court', fn ($q) => $q->where('sport_type', $request->sport_type));
+        }
+
+        if ($request->filled('state')) {
+            $query->whereHas('court', fn ($q) => $q->where('state', $request->state));
+        }
+
+        $tournaments = $query->orderBy('tournament_date')->get()->map(function (Tournament $t) {
+            $filled = $t->confirmedEntries->count();
+
+            return [
+                'id' => $t->id,
+                'title' => $t->title,
+                'sport_type' => $t->court->sport_type,
+                'court_name' => $t->court->name,
+                'state' => $t->court->state,
+                'format' => $t->format,
+                'entry_type' => $t->entry_type,
+                'skill_tier' => $t->skill_tier,
+                'entry_fee' => (float) $t->entry_fee,
+                'prize_pool' => (float) $t->prize_pool,
+                'max_entries' => $t->max_entries,
+                'entries_filled' => $filled,
+                'entries_remaining' => max(0, $t->max_entries - $filled),
+                'team_size' => $t->team_size,
+                'tournament_date' => $t->tournament_date->toIso8601String(),
+                'status' => $t->status,
+                'coordinates' => $t->court->resolved_coordinates,
+                'google_maps_url' => $t->court->google_maps_url,
+                'waze_url' => $t->court->waze_url,
+                'organizer' => [
+                    'id' => $t->coach->id,
+                    'name' => $t->coach->name,
+                    'is_verified' => $t->coach->is_verified,
+                ],
+            ];
+        });
+
+        return response()->json([
+            'count' => $tournaments->count(),
+            'data' => $tournaments,
+        ]);
     }
 
     private function formatSession(SportsSession $session): array

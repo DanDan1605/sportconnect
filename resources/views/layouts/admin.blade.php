@@ -33,6 +33,14 @@
                        class="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('admin.sessions.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                         Match & Coaching Sessions
                     </a>
+                       @php $pendingTournaments = \App\Models\Tournament::where('status', 'pending')->count(); @endphp
+                    <a href="{{ route('admin.tournaments.index') }}"
+                       class="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.tournaments.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800' }}">
+                        <span>Tournaments</span>
+                        @if ($pendingTournaments > 0)
+                        <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-slate-900">{{ $pendingTournaments }}</span>
+                        @endif
+                    </a>
                     <a href="{{ route('admin.bookings.index') }}"
                        class="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('admin.bookings.*') ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                         Bookings & Payments

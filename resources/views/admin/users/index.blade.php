@@ -155,6 +155,14 @@
                                 <form action="{{ route('admin.users.toggleVerify', $coach) }}" method="POST">
                                     @csrf
                                     @method('PATCH')
+                                    @if ($coach->certification_note)
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 max-w-xs">{{ $coach->certification_note }}</p>
+                                    @endif
+                                    @if ($coach->certificate_url)
+                                    <a href="{{ $coach->certificate_url }}" target="_blank" class="inline-block text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline mt-0.5">
+                                    View Certificate &nearr;
+                                    </a>
+                                    @endif
                                     <button type="submit" class="px-2.5 py-1 text-xs font-bold rounded-full transition {{ $coach->is_verified ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' }}">
                                         {{ $coach->is_verified ? 'Verified ✓' : 'Pending (Click to Verify)' }}
                                     </button>

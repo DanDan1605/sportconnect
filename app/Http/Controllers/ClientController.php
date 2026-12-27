@@ -6,6 +6,8 @@ use App\Models\Court;
 use App\Models\CourtBooking;
 use App\Models\SessionBooking;
 use App\Models\SportsSession;
+use App\Models\Tournament;
+use App\Models\TournamentEntry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -200,7 +202,12 @@ class ClientController extends Controller
             ->latest()
             ->get();
 
-        return view('client.bookings', compact('bookings', 'courtBookings'));
+        $tournamentEntries = $this->currentUserTournamentEntriesQuery()
+            ->with(['tournament.court', 'tournament.coach'])
+            ->latest()
+            ->get();
+
+        return view('client.bookings', compact('bookings', 'courtBookings', 'tournamentEntries'));
     }
 
     public function cancelBooking(SessionBooking $booking)
@@ -244,7 +251,11 @@ class ClientController extends Controller
 
     public function editProfile()
     {
-        $isCoach = Auth::guard('coach')->check();
+        if (Auth::guard('coach')->check()) {
+            return redirect()->route('coach.profile.edit');
+        }
+
+        $isCoach = false;
         $user = $this->currentUser();
 
         return view('client.profile', compact('isCoach', 'user'));
@@ -392,5 +403,134 @@ class ClientController extends Controller
         }
 
         return CourtBooking::where('player_id', Auth::guard('player')->id());
+    }
+
+    public function tournaments(Request $request)
+    {
+        Tournament::autoCompleteExpired();
+
+        $query = Tournament::with(['court', 'coach', 'confirmedEntries'])
+            ->whereIn('status', ['approved', 'full']);
+
+        if ($request->filled('sport_type')) {
+            $query->whereHas('court', fn ($q) => $q->where('sport_type', $request->sport_type));
+        }
+
+        if ($request->filled('state')) {
+            $query->whereHas('court', fn ($q) => $q->where('state', $request->state));
+        }
+
+        if ($request->filled('entry_type')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('entry_type', $request->entry_type)
+                  ->orWhere('entry_type', 'both');
+            });
+        }
+
+        $tournaments = $query->orderBy('tournament_date')->get();
+
+        $joinedTournamentIds = $this->currentUserTournamentEntriesQuery()
+            ->where('status', 'confirmed')
+            ->pluck('tournament_id')
+            ->toArray();
+
+        return view('client.tournaments.index', compact('tournaments', 'joinedTournamentIds'));
+    }
+
+    public function showTournamentRegister(Tournament $tournament)
+    {
+        abort_unless(in_array($tournament->status, ['approved', 'full']), 404);
+        $tournament->load(['court', 'coach', 'confirmedEntries']);
+
+        $alreadyRegistered = $this->currentUserTournamentEntriesQuery()
+            ->where('tournament_id', $tournament->id)
+            ->where('status', 'confirmed')
+            ->exists();
+
+        return view('client.tournaments.register', compact('tournament', 'alreadyRegistered'));
+    }
+
+    public function confirmTournamentRegister(Request $request, Tournament $tournament)
+    {
+        abort_unless($tournament->status === 'approved', 422);
+
+        $isCoach = Auth::guard('coach')->check();
+
+        $alreadyRegistered = $this->currentUserTournamentEntriesQuery()
+            ->where('tournament_id', $tournament->id)
+            ->where('status', 'confirmed')
+            ->exists();
+
+        if ($alreadyRegistered) {
+            return redirect()->route('client.bookings')
+                ->with('success', 'You are already registered for this tournament.');
+        }
+
+        $filled = $tournament->confirmedEntries()->count();
+        if ($filled >= $tournament->max_entries) {
+            return redirect()->route('client.tournaments.index')
+                ->with('error', 'Sorry, all slots for this tournament are filled.');
+        }
+
+        $allowedModes = $tournament->entry_type === 'both'
+            ? ['solo', 'team']
+            : [$tournament->entry_type];
+
+        $validated = $request->validate([
+            'entry_mode' => ['required', Rule::in($allowedModes)],
+            'team_name' => 'required_if:entry_mode,team|nullable|string|max:120',
+            'team_members' => 'nullable|string|max:1000',
+            'payment_method' => 'required|string|max:50',
+        ]);
+
+        $entry = TournamentEntry::create([
+            'tournament_id' => $tournament->id,
+            'player_id' => $isCoach ? null : Auth::guard('player')->id(),
+            'coach_id' => $isCoach ? Auth::guard('coach')->id() : null,
+            'booking_ref' => 'TRN-' . strtoupper(Str::random(6)),
+            'entry_mode' => $validated['entry_mode'],
+            'team_name' => $validated['entry_mode'] === 'team' ? $validated['team_name'] : null,
+            'team_members' => $validated['entry_mode'] === 'team' ? ($validated['team_members'] ?? null) : null,
+            'amount_paid' => $tournament->entry_fee,
+            'payment_method' => $validated['payment_method'],
+            'status' => 'confirmed',
+        ]);
+
+        if (($filled + 1) >= $tournament->max_entries) {
+            $tournament->update(['status' => 'full']);
+        }
+
+        return redirect()->route('client.bookings')
+            ->with('success', 'Tournament registration confirmed! Ref: ' . $entry->booking_ref . ' (' . ucfirst($entry->entry_mode) . ').');
+    }
+
+    public function cancelTournamentEntry(TournamentEntry $entry)
+    {
+        $isOwner = Auth::guard('coach')->check()
+            ? $entry->coach_id === Auth::guard('coach')->id()
+            : $entry->player_id === Auth::guard('player')->id();
+
+        if (! $isOwner) {
+            abort(403);
+        }
+
+        $entry->update(['status' => 'cancelled']);
+
+        $tournament = $entry->tournament;
+        if ($tournament && $tournament->status === 'full' && $tournament->confirmedEntries()->count() < $tournament->max_entries) {
+            $tournament->update(['status' => 'approved']);
+        }
+
+        return redirect()->route('client.bookings')
+            ->with('success', 'Tournament entry ' . $entry->booking_ref . ' cancelled.');
+    }
+
+    private function currentUserTournamentEntriesQuery()
+    {
+        if (Auth::guard('coach')->check()) {
+            return TournamentEntry::where('coach_id', Auth::guard('coach')->id());
+        }
+
+        return TournamentEntry::where('player_id', Auth::guard('player')->id());
     }
 }
