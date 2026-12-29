@@ -27,6 +27,11 @@
             <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">{{ $session->title }}</h2>
             <p class="text-sm text-emerald-700 dark:text-emerald-400 font-semibold mt-1">
                 {{ $session->court->name }} ({{ $session->court->sport_type }}) &bull; {{ $session->session_date->format('D, d M Y • h:i A') }}
+            <button type="button"
+                    onclick="openNearbyMedical({{ $court->id }}, @js($court->name))"
+                    class="text-rose-600 dark:text-rose-400 hover:underline font-semibold">
+                    + Nearby Medical
+            </button>
             </p>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ $session->address }}</p>
             <div class="mt-2 flex items-center gap-3 text-xs">

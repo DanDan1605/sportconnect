@@ -18,6 +18,11 @@
                 <div class="flex items-center gap-3">
                     <a href="{{ $court->google_maps_url }}" target="_blank" class="text-sky-600 dark:text-sky-400 hover:underline font-semibold">Google Maps &nearr;</a>
                     <a href="{{ $court->waze_url }}" target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">Waze &nearr;</a>
+                    <button type="button"
+                            onclick="openNearbyMedical({{ $court->id }}, @js($court->name))"
+                            class="text-rose-600 dark:text-rose-400 hover:underline font-semibold">
+                            + Nearby Medical
+                    </button>
                 </div>
             </div>
 

@@ -1,9 +1,13 @@
+
 @extends('layouts.admin')
 
 @section('title', 'Flutter API Explorer')
 @section('header', 'RESTful JSON API & Flutter Integration')
 
 @section('content')
+
+GET /api/courts/1/nearby-medical?radius=5&type=all
+
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left Column: Endpoint Directory -->
         <div class="lg:col-span-5 space-y-4">

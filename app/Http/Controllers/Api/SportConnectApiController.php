@@ -12,6 +12,7 @@ use App\Models\Tournament;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use App\Services\NearbyMedicalService;
 
 class SportConnectApiController extends Controller
 {
@@ -269,5 +270,13 @@ class SportConnectApiController extends Controller
                 'attended' => $b->attended,
             ])->values(),
         ];
+    }
+
+    public function nearbyMedical(Request $request, Court $court, NearbyMedicalService $service)
+    {
+       $radius = (int) $request->query('radius', 5);
+       $type = (string) $request->query('type', 'all');
+
+       return response()->json($service->findForCourt($court, $radius, $type));
     }
 }

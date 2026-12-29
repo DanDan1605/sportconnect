@@ -123,15 +123,20 @@
                         <p class="text-sm font-medium text-emerald-700 dark:text-emerald-400 mt-1">{{ $session->court->name }} ({{ $session->court->state }})</p>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ $session->address }}</p>
 
-                        <!-- Google Maps & Waze Navigation Links -->
-                        <div class="mt-2 flex items-center gap-3 text-xs">
-                            <a href="{{ $session->court->google_maps_url }}" target="_blank" class="text-sky-600 dark:text-sky-400 hover:underline font-semibold">
-                                Open Google Maps &nearr;
-                            </a>
-                            <a href="{{ $session->court->waze_url }}" target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">
-                                Open Waze &nearr;
-                            </a>
-                        </div>
+                        <!-- Google Maps, Waze & Nearby Medical Links -->
+                        <div class="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                        <a href="{{ $session->court->google_maps_url }}" target="_blank" class="text-sky-600 dark:text-sky-400 hover:underline font-medium">
+                        Open Google Maps &nearr;
+                        </a>
+                        <a href="{{ $session->court->waze_url }}" target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
+                        Open Waze &nearr;
+                        </a>
+                        <button type="button"
+                                onclick="openNearbyMedical({{ $session->court->id }}, @js($session->court->name))"
+                                class="text-rose-600 dark:text-rose-400 hover:underline font-semibold">
+                                + Nearby Medical
+                        </button>
+                </div>
 
                         <!-- Live Slot Counter Bar -->
                         <div class="mt-4">

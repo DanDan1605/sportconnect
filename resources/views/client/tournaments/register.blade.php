@@ -13,6 +13,12 @@
             <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">
                 {{ $tournament->court->name }} ({{ $tournament->court->sport_type }}) &bull; {{ $tournament->tournament_date->format('D, d M Y • h:i A') }}
                 &bull; Format: <strong>{{ $tournament->format }}</strong>
+
+                <<button type="button"
+                    onclick="openNearbyMedical({{ $tournament->court->id }}, @js($tournament->court->name))"
+                    class="ml-1 text-rose-600 dark:text-rose-400 hover:underline font-semibold">
+                    &bull; + Nearby Medical
+                </button>
             </p>
 
             @if ($tournament->rules)

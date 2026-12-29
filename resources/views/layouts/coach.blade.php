@@ -114,5 +114,6 @@
             localStorage.setItem('sc_theme', html.classList.contains('dark') ? 'dark' : 'light');
         }
     </script>
+    @include('components.nearby-medical-modal')
 </body>
 </html>
